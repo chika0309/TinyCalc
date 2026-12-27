@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """Generate the distribution README.txt (UTF-8 BOM, CRLF) for TinyCalc."""
-VERSION = "0.0.10"
+VERSION = "0.0.11"
 lines = [
 f"TinyCalc  バージョン {VERSION}",
 "小さな電卓＆ランチャー",
@@ -64,6 +64,7 @@ f"  ・自己完結版 (TinyCalc-v{VERSION}-selfcontained.zip) はランタイ�
 "  一切行いません。入力した内容が外部に送信されることはありません。",
 "",
 "■ バージョン履歴",
+"  0.0.11 (2026-12-27) 右端の × ボタンを小さくし、周囲のボタン枠も無くした",
 "  0.0.10 (2026-12-19) ウィンドウ最上部の白い横線を除去、起動を少し高速化",
 "                     (ReadyToRun、トレイ作成の後回し)",
 "  0.0.9 (2026-12-19) トレイに隠れている間に exe を再度実行したら、画面が",

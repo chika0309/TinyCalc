@@ -71,14 +71,32 @@
             <Button x:Name="CloseBtn"
                     Grid.Column="1"
                     Content="×"
-                    Margin="0,6,6,6"
-                    Width="34"
-                    FontSize="16"
-                    Background="Transparent"
+                    Margin="0,6,4,6"
+                    Width="22"
+                    FontSize="12"
                     Foreground="#FFFFFF"
                     BorderThickness="0"
                     ToolTip="閉じる (トレイに隠れます)"
-                    Click="CloseBtn_Click"/>
+                    Click="CloseBtn_Click">
+                <!-- Plain template: the default button chrome painted a boxy
+                     background around the glyph on hover/press. Keep it as
+                     bare text on the navy window, with a soft hover tint. -->
+                <Button.Template>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="Transparent" CornerRadius="3">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#33456B"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#16203A"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Button.Template>
+            </Button>
         </Grid>
     </Grid>
 </Window>

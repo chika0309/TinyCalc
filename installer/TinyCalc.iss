@@ -5,7 +5,7 @@
 ; Output: installer\Output\TinyCalcSetup-0.0.6.exe
 
 #define MyAppName "TinyCalc"
-#define MyAppVersion "0.0.10"
+#define MyAppVersion "0.0.11"
 #define MyAppPublisher "wellvil"
 #define MyAppExeName "TinyCalc.exe"
 
