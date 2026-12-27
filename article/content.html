@@ -1,5 +1,5 @@
 <p>1行の入力フィールドだけの、小さな電卓＆ランチャー「TinyCalc」の紹介です。数式を入力すれば電卓に、アプリ名やファイル名を入力すれば「ファイル名を指定して実行」（Win + R）のようなランチャーになります。タスクトレイに常駐し、細い自前のタイトルバーで場所を取りません。ウィンドウの色は Windows のテーマ設定（ダーク / ライト）に合わせて変わります。</p>
-<p><img src="https://wellvil.com/wp-content/uploads/2026/12/tinycalc-icon.png" alt="TinyCalc のアイコン"></p>
+<p><img src="https://wellvil.com/wp-content/uploads/2026/12/tinycalc-main.png" alt="TinyCalc のメイン画面（ライトテーマ）"></p>
 <h2>特徴</h2>
 <ul>
 <li>ボタンなしの電卓：数式を入力して Enter で計算
@@ -14,7 +14,7 @@
 <li>例：<code>notepad</code> / <code>calc</code> / <code>https://example.com</code> / <code>%APPDATA%</code></li>
 <li>アプリ名・ファイルパス・フォルダー・URL・環境変数、引数つきの入力に対応</li>
 </ul></li>
-<li>ヒストリー：↑↓キーで過去の入力（最大100件）を呼び出して再編集できます</li>
+<li>ヒストリー：↑↓キーで過去の入力（最大100件）を呼び出して再編集できます。入力欄の右の ▼ ボタン（Alt + ↓ / F4）で一覧から選ぶこともできます</li>
 <li>フォント（名前とサイズ）を変更でき、サイズに応じて入力フィールドの高さが変わります</li>
 <li>Windows 起動時の常駐、常に手前に表示、コマンド起動後に隠す、などの設定（設定画面にスタートアップ登録の状態も表示されます）</li>
 <li>ウィンドウの位置と大きさは次回起動時に復元されます</li>
@@ -29,6 +29,7 @@
 <li>入力欄を右クリックすると、移動・切り取り/コピー/貼り付け・設定・バージョン情報などのメニューが出ます</li>
 <li>閉じる：入力欄の右端の「×」（トレイに隠れるだけです）。完全に終了するにはトレイのアイコンを右クリック →「終了」です</li>
 </ul>
+<p><img src="https://wellvil.com/wp-content/uploads/2026/12/tinycalc-history.png" alt="TinyCalc のヒストリーのプルダウン"></p>
 <h2>動作環境</h2>
 <ul>
 <li>Windows 10 / 11（64ビット）</li>
@@ -43,10 +44,10 @@
 </ol>
 <h2>ダウンロード</h2>
 <ul>
-<li>通常版（.NET 8 Desktop Runtime が必要）: <a href="https://github.com/chika0309/TinyCalc/releases/latest/download/TinyCalc-v0.1.0.zip">TinyCalc-v0.1.0.zip</a></li>
-<li>自己完結版（ランタイム不要）: <a href="https://github.com/chika0309/TinyCalc/releases/latest/download/TinyCalc-v0.1.0-selfcontained.zip">TinyCalc-v0.1.0-selfcontained.zip</a></li>
+<li>通常版（.NET 8 Desktop Runtime が必要）: <a href="https://github.com/chika0309/TinyCalc/releases/latest/download/TinyCalc-v0.1.2.zip">TinyCalc-v0.1.2.zip</a></li>
+<li>自己完結版（ランタイム不要）: <a href="https://github.com/chika0309/TinyCalc/releases/latest/download/TinyCalc-v0.1.2-selfcontained.zip">TinyCalc-v0.1.2-selfcontained.zip</a></li>
 <li>ソースコード: <a href="https://github.com/chika0309/TinyCalc">https://github.com/chika0309/TinyCalc</a></li>
-<li>TinyCalc v0.1.0</li>
+<li>TinyCalc v0.1.2</li>
 </ul>
 <h2>注意事項</h2>
 <ul>
@@ -56,6 +57,8 @@
 </ul>
 <h2>更新履歴</h2>
 <ul>
+<li>v0.1.2（2026-12-27）テーマ切替で落ちる問題を再修正（処理をメッセージ処理の外へ出し、失敗時はログ記録のみで継続）</li>
+<li>v0.1.1（2026-12-27）テーマ切替時に色が変わらず落ちることがある問題を修正、ヒストリーをプルダウンから選べるようにした</li>
 <li>v0.1.0（2026-12-27）公開版。ウィンドウの色が Windows のテーマ設定（ダーク/ライト）に合わせて変わるようにした</li>
 <li>v0.0.11（2026-12-27）右端の × ボタンを小さくし、周囲のボタン枠も無くした</li>
 <li>v0.0.10（2026-12-19）ウィンドウ最上部の白い横線を除去、起動を少し高速化</li>
