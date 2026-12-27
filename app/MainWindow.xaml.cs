@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Runtime.InteropServices;
+using Microsoft.Win32;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Interop;
@@ -23,7 +24,11 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         _settings = SettingsService.Load();
-        SourceInitialized += (_, _) => ApplyDwmBorderColor();
+        ApplyTheme();
+        SourceInitialized += (_, _) => ApplyDwmColors();
+        // Follow Windows theme changes while running.
+        SystemEvents.UserPreferenceChanged += OnUserPreferenceChanged;
+        Closed += (_, _) => SystemEvents.UserPreferenceChanged -= OnUserPreferenceChanged;
 
         RestoreWindowBounds();
         ApplyDisplaySettings(adjustHeight: false);
@@ -61,20 +66,74 @@ public partial class MainWindow : Window
     [DllImport("dwmapi.dll")]
     private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int value, int size);
 
+    // ---------- Windows theme ----------
+
+    private bool _isDarkTheme = true;
+
+    /// <summary>True when Windows apps are set to dark mode.</summary>
+    private static bool WindowsUsesDarkTheme()
+    {
+        try
+        {
+            using var key = Registry.CurrentUser.OpenSubKey(
+                @"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize");
+            // 0 = dark, 1 = light; missing value means the Windows default (light).
+            return key?.GetValue("AppsUseLightTheme") is int v && v == 0;
+        }
+        catch { return false; }
+    }
+
+    private void OnUserPreferenceChanged(object sender, UserPreferenceChangedEventArgs e)
+    {
+        if (e.Category == UserPreferenceCategory.General) ApplyTheme();
+    }
+
+    private void SetBrush(string key, string hex)
+    {
+        if (Resources[key] is SolidColorBrush brush)
+            brush.Color = (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(hex);
+    }
+
+    /// <summary>Colour the window after the Windows app theme.</summary>
+    private void ApplyTheme()
+    {
+        _isDarkTheme = WindowsUsesDarkTheme();
+        if (_isDarkTheme)
+        {
+            SetBrush("BgBrush", "#1F2A44");
+            SetBrush("TitleTextBrush", "#9FB3D9");
+            SetBrush("CloseBrush", "#FFFFFF");
+            SetBrush("CloseHoverBrush", "#33456B");
+            SetBrush("ClosePressedBrush", "#16203A");
+        }
+        else
+        {
+            SetBrush("BgBrush", "#EDF2F9");
+            SetBrush("TitleTextBrush", "#3D5A80");
+            SetBrush("CloseBrush", "#1F2A44");
+            SetBrush("CloseHoverBrush", "#D9E4F5");
+            SetBrush("ClosePressedBrush", "#C2D2EC");
+        }
+        ApplyDwmColors();
+    }
+
     /// <summary>
     /// Windows 11 still draws a 1px border around borderless windows; colour
-    /// it the same navy as the window so no white line shows. Ignored on
-    /// older Windows (the call simply fails).
+    /// it the same as the window background so no white line shows, and match
+    /// the immersive dark mode flag to the theme. Ignored on older Windows
+    /// (the calls simply fail).
     /// </summary>
-    private void ApplyDwmBorderColor()
+    private void ApplyDwmColors()
     {
         try
         {
             IntPtr hwnd = new WindowInteropHelper(this).Handle;
-            int dark = 1;
+            if (hwnd == IntPtr.Zero) return;
+            int dark = _isDarkTheme ? 1 : 0;
             DwmSetWindowAttribute(hwnd, 20 /* DWMWA_USE_IMMERSIVE_DARK_MODE */, ref dark, sizeof(int));
-            int navy = 0x00442A1F; // #1F2A44 as COLORREF (0x00BBGGRR)
-            DwmSetWindowAttribute(hwnd, 34 /* DWMWA_BORDER_COLOR */, ref navy, sizeof(int));
+            // Background colour as COLORREF (0x00BBGGRR).
+            int bg = _isDarkTheme ? 0x00442A1F /* #1F2A44 */ : 0x00F9F2ED /* #EDF2F9 */;
+            DwmSetWindowAttribute(hwnd, 34 /* DWMWA_BORDER_COLOR */, ref bg, sizeof(int));
         }
         catch { /* cosmetic only */ }
     }

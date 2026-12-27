@@ -7,7 +7,7 @@
         MinWidth="260" MinHeight="60"
         WindowStyle="None"
         WindowStartupLocation="Manual"
-        Background="#1F2A44"
+        Background="{DynamicResource BgBrush}"
         ShowInTaskbar="False">
     <!-- WindowChrome instead of the plain borderless frame: the default
          WS_THICKFRAME leaves a white DWM line along the top edge on
@@ -21,6 +21,13 @@
                       UseAeroCaptionButtons="False"/>
     </WindowChrome.WindowChrome>
     <Window.Resources>
+        <!-- Theme brushes: colours are set from code to follow the Windows
+             app theme (dark values below are the initial defaults). -->
+        <SolidColorBrush x:Key="BgBrush" Color="#1F2A44"/>
+        <SolidColorBrush x:Key="TitleTextBrush" Color="#9FB3D9"/>
+        <SolidColorBrush x:Key="CloseBrush" Color="#FFFFFF"/>
+        <SolidColorBrush x:Key="CloseHoverBrush" Color="#33456B"/>
+        <SolidColorBrush x:Key="ClosePressedBrush" Color="#16203A"/>
         <ContextMenu x:Key="MainMenu">
             <MenuItem Header="移動 (次にドラッグした場所へ)" Click="Move_Click"/>
             <Separator/>
@@ -43,10 +50,10 @@
 
         <!-- App-specific thin title bar: drag to move. No system buttons here;
              the close button lives at the right end of the input field. -->
-        <Grid x:Name="TitleStrip" Grid.Row="0" Background="#1F2A44"
+        <Grid x:Name="TitleStrip" Grid.Row="0" Background="{DynamicResource BgBrush}"
               ContextMenu="{StaticResource MainMenu}"
               MouseLeftButtonDown="TitleStrip_MouseLeftButtonDown">
-            <TextBlock Text="TinyCalc" FontSize="10" Foreground="#9FB3D9"
+            <TextBlock Text="TinyCalc" FontSize="10" Foreground="{DynamicResource TitleTextBrush}"
                        Margin="6,0,0,0" VerticalAlignment="Center"/>
         </Grid>
 
@@ -74,7 +81,7 @@
                     Margin="0,6,4,6"
                     Width="22"
                     FontSize="12"
-                    Foreground="#FFFFFF"
+                    Foreground="{DynamicResource CloseBrush}"
                     BorderThickness="0"
                     ToolTip="閉じる (トレイに隠れます)"
                     Click="CloseBtn_Click">
@@ -88,10 +95,10 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#33456B"/>
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource CloseHoverBrush}"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#16203A"/>
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ClosePressedBrush}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>

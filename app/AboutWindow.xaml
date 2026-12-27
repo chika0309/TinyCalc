@@ -11,7 +11,7 @@
     <StackPanel Margin="20" HorizontalAlignment="Center">
         <Image Source="icon.ico" Width="48" Height="48" HorizontalAlignment="Center"/>
         <TextBlock Text="TinyCalc" FontSize="22" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,8,0,0"/>
-        <TextBlock x:Name="VersionText" Text="バージョン 0.0.11" HorizontalAlignment="Center" Margin="0,2,0,8"/>
+        <TextBlock x:Name="VersionText" Text="バージョン 0.1.0" HorizontalAlignment="Center" Margin="0,2,0,8"/>
         <TextBlock Text="小さな電卓＆ランチャー" HorizontalAlignment="Center"/>
         <TextBlock Text="Copyright © 2026 wellvil" HorizontalAlignment="Center" Margin="0,10,0,0" Foreground="Gray" FontSize="11"/>
         <TextBlock Text="設定とヒストリーはこのPC内にのみ保存され、&#x0a;外部に送信されることはありません。"
