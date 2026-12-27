@@ -6,7 +6,7 @@
 数式を入力すれば電卓に、アプリ名やファイル名を入力すれば「ファイル名を指定して実行」（Win + R）のようなランチャーになります。
 タスクトレイに常駐し、細い自前のタイトルバーで場所を取りません。
 
-- バージョン: v0.1.1
+- バージョン: v0.1.2
 - 作者: wellvil
 - ウィンドウの色は Windows のテーマ設定（ダーク / ライト）に合わせて変わります
 
@@ -42,8 +42,8 @@
 ## 動作環境
 
 - Windows 10 / 11（64ビット）
-- 通常版（TinyCalc-v0.1.1.zip）は .NET 8 Desktop Runtime（x64）が必要です
-- 自己完結版（TinyCalc-v0.1.1-selfcontained.zip）はランタイム不要です
+- 通常版（TinyCalc-v0.1.2.zip）は .NET 8 Desktop Runtime（x64）が必要です
+- 自己完結版（TinyCalc-v0.1.2-selfcontained.zip）はランタイム不要です
 
 ## インストール
 

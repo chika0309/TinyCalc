@@ -92,23 +92,35 @@ public partial class MainWindow : Window
 
     private void OnUserPreferenceChanged(object sender, UserPreferenceChangedEventArgs e)
     {
-        if (e.Category != UserPreferenceCategory.General) return;
         // SystemEvents can be raised on a non-UI thread; touching the theme
         // brushes there throws and takes the process down (v0.1.0 bug:
-        // first theme switch did nothing, then the app died). Always
-        // marshal the re-theme onto the UI thread.
-        if (Dispatcher.CheckAccess()) ApplyTheme();
-        else Dispatcher.BeginInvoke(new Action(ApplyTheme));
+        // first theme switch did nothing, then the app died). Only post
+        // the work to the UI thread, and never throw in a callback.
+        try
+        {
+            if (e.Category != UserPreferenceCategory.General) return;
+            Dispatcher.BeginInvoke(new Action(ApplyTheme));
+        }
+        catch { /* a callback must not throw */ }
     }
 
     private IntPtr WndProcHook(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
     {
-        const int WM_SETTINGCHANGE = 0x001A;
-        if (msg == WM_SETTINGCHANGE && lParam != IntPtr.Zero &&
-            Marshal.PtrToStringUni(lParam) == "ImmersiveColorSet")
+        // NEVER do work (or let an exception escape) inside a window-proc
+        // callback: an unhandled exception here is a fatal user-callback
+        // exception (0xc000041d) and kills the process - that is what
+        // v0.1.1 did when the theme changed. Only note the change and
+        // post the actual work to the dispatcher queue.
+        try
         {
-            ApplyTheme();
+            const int WM_SETTINGCHANGE = 0x001A;
+            if (msg == WM_SETTINGCHANGE && lParam != IntPtr.Zero &&
+                Marshal.PtrToStringUni(lParam) == "ImmersiveColorSet")
+            {
+                Dispatcher.BeginInvoke(new Action(ApplyTheme));
+            }
         }
+        catch { /* a hook must not throw */ }
         return IntPtr.Zero;
     }
 
@@ -126,6 +138,27 @@ public partial class MainWindow : Window
             Dispatcher.BeginInvoke(new Action(ApplyTheme));
             return;
         }
+        try
+        {
+            ApplyThemeCore();
+        }
+        catch (Exception ex)
+        {
+            // A cosmetic feature must never take the app down. Log instead.
+            try
+            {
+                string dir = System.IO.Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "TinyCalc");
+                System.IO.Directory.CreateDirectory(dir);
+                System.IO.File.AppendAllText(System.IO.Path.Combine(dir, "theme-error.log"),
+                    $"{DateTime.Now:yyyy-MM-dd HH:mm:ss} {ex}\n");
+            }
+            catch { /* logging is best-effort */ }
+        }
+    }
+
+    private void ApplyThemeCore()
+    {
         _isDarkTheme = WindowsUsesDarkTheme();
         if (_isDarkTheme)
         {
