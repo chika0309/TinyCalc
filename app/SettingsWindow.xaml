@@ -1,0 +1,41 @@
+<Window x:Class="TinyCalc.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="TinyCalc 設定"
+        Icon="icon.ico"
+        Width="380"
+        SizeToContent="Height"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False">
+    <StackPanel Margin="16">
+        <TextBlock Text="フォント" FontWeight="Bold" Margin="0,0,0,6"/>
+        <Grid Margin="0,0,0,6">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="76"/>
+            </Grid.ColumnDefinitions>
+            <ComboBox x:Name="CmbFont" Grid.Column="0" Margin="0,0,8,0" SelectionChanged="Preview_Changed"/>
+            <ComboBox x:Name="CmbSize" Grid.Column="1" SelectionChanged="Preview_Changed"/>
+        </Grid>
+        <Border BorderBrush="#CCCCCC" BorderThickness="1" Margin="0,0,0,14" Padding="8,4">
+            <TextBlock x:Name="PreviewText" Text="123 + 456 = 579"/>
+        </Border>
+
+        <TextBlock Text="動作・表示" FontWeight="Bold" Margin="0,0,0,6"/>
+        <CheckBox x:Name="ChkStart" Content="Windows起動時に常駐 (スタートアップに登録)" Margin="0,0,0,2"/>
+        <TextBlock x:Name="StartupStatus" Text="スタートアップ登録: 確認中..."
+                   Foreground="Gray" FontSize="11" TextWrapping="Wrap" Margin="16,0,0,8"/>
+        <CheckBox x:Name="ChkTopmost" Content="常に手前に表示" Margin="0,0,0,8"/>
+        <CheckBox x:Name="ChkHideAfterRun" Content="コマンド起動後、TinyCalc画面を非表示にする" Margin="0,0,0,14"/>
+        <TextBlock Text="※ タイトルバーはアプリ固有の細いバー (16px) で固定です。&#x0a;　 バーのドラッグか、入力欄の右クリック →「移動」で動かせます。"
+                   Foreground="Gray" FontSize="11" Margin="0,0,0,14"/>
+
+        <Button Content="ヒストリーを消去" HorizontalAlignment="Left" Padding="10,3" Click="ClearHistory_Click" Margin="0,0,0,14"/>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button Content="OK" Width="76" Margin="0,0,8,0" Click="Ok_Click"/>
+            <Button Content="キャンセル" Width="76" Click="Cancel_Click"/>
+        </StackPanel>
+        <TextBlock Text="Enter: 保存して閉じる / Esc: 保存せず閉じる" Foreground="Gray" FontSize="11" Margin="0,10,0,0"/>
+    </StackPanel>
+</Window>

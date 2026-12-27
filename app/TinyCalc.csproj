@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <Product>TinyCalc</Product>
+    <Title>TinyCalc</Title>
+    <AssemblyName>TinyCalc</AssemblyName>
+    <Version>0.0.10</Version>
+    <FileVersion>0.0.10.0</FileVersion>
+    <ApplicationIcon>icon.ico</ApplicationIcon>
+    <PublishSingleFile>false</PublishSingleFile>
+    <!-- Precompile to native code at publish time: less JIT work at launch. -->
+    <PublishReadyToRun Condition="'$(RuntimeIdentifier)' != ''">true</PublishReadyToRun>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="icon.ico" />
+  </ItemGroup>
+
+</Project>
