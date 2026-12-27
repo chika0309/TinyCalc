@@ -61,6 +61,7 @@
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
             <TextBox x:Name="InputBox"
                      Grid.Column="0"
@@ -75,8 +76,34 @@
                      Foreground="#111111"
                      CaretBrush="#111111"
                      ContextMenu="{StaticResource MainMenu}"/>
-            <Button x:Name="CloseBtn"
+            <Button x:Name="HistoryBtn"
                     Grid.Column="1"
+                    Content="▼"
+                    Margin="0,6,0,6"
+                    Width="20"
+                    FontSize="9"
+                    Foreground="{DynamicResource CloseBrush}"
+                    BorderThickness="0"
+                    ToolTip="ヒストリーから選ぶ"
+                    Click="HistoryBtn_Click">
+                <Button.Template>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="Transparent" CornerRadius="3">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource CloseHoverBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ClosePressedBrush}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Button.Template>
+            </Button>
+            <Button x:Name="CloseBtn"
+                    Grid.Column="2"
                     Content="×"
                     Margin="0,6,4,6"
                     Width="22"

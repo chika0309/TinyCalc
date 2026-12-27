@@ -10,7 +10,7 @@ Windows PC で Inno Setup を使ってコンパイルするだけです。
 2. このリポジトリ一式 (tiny-calc フォルダー) を Windows PC にコピーする
    - `publish` フォルダー (配布用ビルド一式) が入っていることを確認
 3. `installer\TinyCalc.iss` を Inno Setup で開いて Compile (Ctrl+F9)
-4. `installer\Output\TinyCalcSetup-0.1.0.exe` が完成
+4. `installer\Output\TinyCalcSetup-0.1.1.exe` が完成
 
 コマンドライン派なら:
 ```

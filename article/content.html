@@ -1,0 +1,68 @@
+<p>1行の入力フィールドだけの、小さな電卓＆ランチャー「TinyCalc」の紹介です。数式を入力すれば電卓に、アプリ名やファイル名を入力すれば「ファイル名を指定して実行」（Win + R）のようなランチャーになります。タスクトレイに常駐し、細い自前のタイトルバーで場所を取りません。ウィンドウの色は Windows のテーマ設定（ダーク / ライト）に合わせて変わります。</p>
+<p><img src="https://wellvil.com/wp-content/uploads/2026/12/tinycalc-icon.png" alt="TinyCalc のアイコン"></p>
+<h2>特徴</h2>
+<ul>
+<li>ボタンなしの電卓：数式を入力して Enter で計算
+<ul>
+<li>例：<code>123*456</code> / <code>(1200+800)/3</code> / <code>50000*0.1</code> / <code>2^10</code> / <code>sqrt(144)</code> / <code>50%</code> → 0.5</li>
+<li><code>+ - * / ^ ( ) %</code>、小数、関数（sqrt・abs・log・ln・exp・sin・cos・tan）、定数 pi / e に対応</li>
+<li>全角数字や × ÷、カンマ区切り（1,000 など）もそのまま入力できます</li>
+<li>計算直後に演算子を押すと、結果から続けて計算できます</li>
+</ul></li>
+<li>ランチャー：数式でない文字列は Win + R と同様に実行
+<ul>
+<li>例：<code>notepad</code> / <code>calc</code> / <code>https://example.com</code> / <code>%APPDATA%</code></li>
+<li>アプリ名・ファイルパス・フォルダー・URL・環境変数、引数つきの入力に対応</li>
+</ul></li>
+<li>ヒストリー：↑↓キーで過去の入力（最大100件）を呼び出して再編集できます</li>
+<li>フォント（名前とサイズ）を変更でき、サイズに応じて入力フィールドの高さが変わります</li>
+<li>Windows 起動時の常駐、常に手前に表示、コマンド起動後に隠す、などの設定（設定画面にスタートアップ登録の状態も表示されます）</li>
+<li>ウィンドウの位置と大きさは次回起動時に復元されます</li>
+<li>トレイに隠れている間に TinyCalc.exe を再度実行すると、画面が前面に出ます</li>
+</ul>
+<h2>使い方</h2>
+<ul>
+<li>計算：数式を入力して Enter</li>
+<li>実行：アプリ名やパスを入力して Enter</li>
+<li>↑↓：ヒストリーの呼び出し / Esc：入力の消去</li>
+<li>細いタイトルバーのドラッグで移動できます（入力欄の右クリック →「移動」でも可）</li>
+<li>入力欄を右クリックすると、移動・切り取り/コピー/貼り付け・設定・バージョン情報などのメニューが出ます</li>
+<li>閉じる：入力欄の右端の「×」（トレイに隠れるだけです）。完全に終了するにはトレイのアイコンを右クリック →「終了」です</li>
+</ul>
+<h2>動作環境</h2>
+<ul>
+<li>Windows 10 / 11（64ビット）</li>
+<li>通常版は .NET 8 Desktop Runtime（x64）が必要です</li>
+<li>自己完結版はランタイム不要です</li>
+</ul>
+<h2>インストール手順</h2>
+<ol>
+<li>下のダウンロードリンクから zip ファイルをダウンロードします。</li>
+<li>zip を好きなフォルダーに展開し、TinyCalc.exe を実行するだけです。</li>
+<li>初回実行時に Windows の保護機能（SmartScreen）の警告「Windows によって PC が保護されました」が出ることがあります。これは発行元が未登録のアプリで一般的に出る表示です。問題がなければ「詳細情報」→「実行」の順に選んでください。</li>
+</ol>
+<h2>ダウンロード</h2>
+<ul>
+<li>通常版（.NET 8 Desktop Runtime が必要）: <a href="https://github.com/chika0309/TinyCalc/releases/latest/download/TinyCalc-v0.1.0.zip">TinyCalc-v0.1.0.zip</a></li>
+<li>自己完結版（ランタイム不要）: <a href="https://github.com/chika0309/TinyCalc/releases/latest/download/TinyCalc-v0.1.0-selfcontained.zip">TinyCalc-v0.1.0-selfcontained.zip</a></li>
+<li>ソースコード: <a href="https://github.com/chika0309/TinyCalc">https://github.com/chika0309/TinyCalc</a></li>
+<li>TinyCalc v0.1.0</li>
+</ul>
+<h2>注意事項</h2>
+<ul>
+<li>×ボタンでは終了せず、トレイに隠れます。終了はトレイの右クリック →「終了」です。</li>
+<li>設定とヒストリーはこの PC 内にのみ保存され（%APPDATA%\TinyCalc\settings.json）、ネットワーク通信は一切行いません。入力した内容が外部に送信されることはありません。</li>
+<li>アンインストールは、設定で「Windows起動時に常駐」のチェックを外してから、フォルダーごと削除してください。</li>
+</ul>
+<h2>更新履歴</h2>
+<ul>
+<li>v0.1.0（2026-12-27）公開版。ウィンドウの色が Windows のテーマ設定（ダーク/ライト）に合わせて変わるようにした</li>
+<li>v0.0.11（2026-12-27）右端の × ボタンを小さくし、周囲のボタン枠も無くした</li>
+<li>v0.0.10（2026-12-19）ウィンドウ最上部の白い横線を除去、起動を少し高速化</li>
+<li>v0.0.9（2026-12-19）トレイに隠れている間に exe を再度実行したら、画面が前面に出るよう修正</li>
+<li>v0.0.8（2026-12-17）Windows起動時常駐が効かない場合の修正（登録先の自己修復と設定画面への登録状態表示）</li>
+<li>v0.0.7（2026-12-17）作者名を wellvil に統一、バージョン情報の表示欠けを修正</li>
+<li>v0.0.6（2026-12-17）バージョン情報（About）を追加、README.txt を同梱</li>
+<li>v0.0.5（2026-12-17）自前の細いタイトルバー（16px）に変更</li>
+<li>v0.0.1（2026-12-16）初版</li>
+</ul>

@@ -25,7 +25,14 @@ public partial class MainWindow : Window
         InitializeComponent();
         _settings = SettingsService.Load();
         ApplyTheme();
-        SourceInitialized += (_, _) => ApplyDwmColors();
+        SourceInitialized += (_, _) =>
+        {
+            ApplyDwmColors();
+            // Primary theme-change signal: WM_SETTINGCHANGE arrives on the
+            // UI thread, unlike SystemEvents which can fire elsewhere.
+            var src = HwndSource.FromHwnd(new WindowInteropHelper(this).Handle);
+            src?.AddHook(WndProcHook);
+        };
         // Follow Windows theme changes while running.
         SystemEvents.UserPreferenceChanged += OnUserPreferenceChanged;
         Closed += (_, _) => SystemEvents.UserPreferenceChanged -= OnUserPreferenceChanged;
@@ -85,7 +92,24 @@ public partial class MainWindow : Window
 
     private void OnUserPreferenceChanged(object sender, UserPreferenceChangedEventArgs e)
     {
-        if (e.Category == UserPreferenceCategory.General) ApplyTheme();
+        if (e.Category != UserPreferenceCategory.General) return;
+        // SystemEvents can be raised on a non-UI thread; touching the theme
+        // brushes there throws and takes the process down (v0.1.0 bug:
+        // first theme switch did nothing, then the app died). Always
+        // marshal the re-theme onto the UI thread.
+        if (Dispatcher.CheckAccess()) ApplyTheme();
+        else Dispatcher.BeginInvoke(new Action(ApplyTheme));
+    }
+
+    private IntPtr WndProcHook(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
+    {
+        const int WM_SETTINGCHANGE = 0x001A;
+        if (msg == WM_SETTINGCHANGE && lParam != IntPtr.Zero &&
+            Marshal.PtrToStringUni(lParam) == "ImmersiveColorSet")
+        {
+            ApplyTheme();
+        }
+        return IntPtr.Zero;
     }
 
     private void SetBrush(string key, string hex)
@@ -97,6 +121,11 @@ public partial class MainWindow : Window
     /// <summary>Colour the window after the Windows app theme.</summary>
     private void ApplyTheme()
     {
+        if (!Dispatcher.CheckAccess())
+        {
+            Dispatcher.BeginInvoke(new Action(ApplyTheme));
+            return;
+        }
         _isDarkTheme = WindowsUsesDarkTheme();
         if (_isDarkTheme)
         {
@@ -398,7 +427,18 @@ public partial class MainWindow : Window
                 e.Handled = true;
                 break;
             case Key.Down:
-                HistoryMove(+1);
+                if ((Keyboard.Modifiers & ModifierKeys.Alt) == ModifierKeys.Alt)
+                {
+                    ShowHistoryMenu();
+                }
+                else
+                {
+                    HistoryMove(+1);
+                }
+                e.Handled = true;
+                break;
+            case Key.F4:
+                ShowHistoryMenu();
                 e.Handled = true;
                 break;
             case Key.Escape:
@@ -518,6 +558,49 @@ public partial class MainWindow : Window
         }
         _historyIndex = -1;
         _draft = "";
+    }
+
+    private void HistoryBtn_Click(object sender, RoutedEventArgs e) => ShowHistoryMenu();
+
+    /// <summary>Drop-down list of past inputs, newest first.</summary>
+    private void ShowHistoryMenu()
+    {
+        var h = _settings.History;
+        var menu = new System.Windows.Controls.ContextMenu
+        {
+            PlacementTarget = HistoryBtn,
+            Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom,
+        };
+        if (h.Count == 0)
+        {
+            menu.Items.Add(new System.Windows.Controls.MenuItem
+            {
+                Header = "(ヒストリーはありません)",
+                IsEnabled = false,
+            });
+        }
+        else
+        {
+            int shown = 0;
+            for (int i = h.Count - 1; i >= 0 && shown < 50; i--, shown++)
+            {
+                int index = i;
+                string text = h[i];
+                var item = new System.Windows.Controls.MenuItem
+                {
+                    // "_" in a header is an access-key marker; double it.
+                    Header = text.Replace("_", "__"),
+                };
+                item.Click += (_, _) =>
+                {
+                    _historyIndex = index;
+                    SetText(text, selectAll: false);
+                    InputBox.Focus();
+                };
+                menu.Items.Add(item);
+            }
+        }
+        menu.IsOpen = true;
     }
 
     private void HistoryMove(int dir)
