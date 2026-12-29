@@ -29,12 +29,22 @@ public partial class SettingsWindow : Window
         ChkStart.IsChecked = settings.StartWithWindows;
         ChkTopmost.IsChecked = settings.AlwaysOnTop;
         ChkHideAfterRun.IsChecked = settings.HideAfterRun;
+        ChkDock.IsChecked = settings.DockToTaskbar;
+        RdoDockLeft.IsChecked = settings.DockPosition == "Left";
+        RdoDockCenter.IsChecked = settings.DockPosition == "Center";
+        RdoDockRight.IsChecked = settings.DockPosition == "Right";
+        DockPosPanel.IsEnabled = settings.DockToTaskbar;
 
         PreviewKeyDown += OnPreviewKeyDown;
         Loaded += (_, _) => { UpdatePreview(); UpdateStartupStatus(); ChkStart.Focus(); };
     }
 
     private void Preview_Changed(object sender, System.Windows.Controls.SelectionChangedEventArgs e) => UpdatePreview();
+
+    private void Dock_Changed(object sender, RoutedEventArgs e)
+    {
+        if (DockPosPanel != null) DockPosPanel.IsEnabled = ChkDock.IsChecked == true;
+    }
 
     private void UpdatePreview()
     {
@@ -64,6 +74,10 @@ public partial class SettingsWindow : Window
         _settings.StartWithWindows = ChkStart.IsChecked == true;
         _settings.AlwaysOnTop = ChkTopmost.IsChecked == true;
         _settings.HideAfterRun = ChkHideAfterRun.IsChecked == true;
+        _settings.DockToTaskbar = ChkDock.IsChecked == true;
+        _settings.DockPosition =
+            RdoDockCenter.IsChecked == true ? "Center" :
+            RdoDockRight.IsChecked == true ? "Right" : "Left";
         string? err = SettingsService.ApplyStartup(_settings.StartWithWindows);
         SettingsService.Save(_settings);
         if (err != null)

@@ -15,6 +15,8 @@ public sealed class AppSettings
     public string FontName { get; set; } = "Consolas";
     public double FontSize { get; set; } = 16;
     public bool HideAfterRun { get; set; }          // default: do NOT hide after launching a command
+    public bool DockToTaskbar { get; set; }         // stick to the bottom edge, just above the taskbar
+    public string DockPosition { get; set; } = "Left"; // Left | Center | Right
     public bool ShowTitleBar { get; set; } = true;  // legacy (v0.0.2): kept for migration only
     /// <summary>Always | ActiveOnly | Never. Null until migrated from the legacy bool.</summary>
     public string? TitleBarMode { get; set; }

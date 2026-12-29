@@ -27,7 +27,17 @@
         <TextBlock x:Name="StartupStatus" Text="スタートアップ登録: 確認中..."
                    Foreground="Gray" FontSize="11" TextWrapping="Wrap" Margin="16,0,0,8"/>
         <CheckBox x:Name="ChkTopmost" Content="常に手前に表示" Margin="0,0,0,8"/>
-        <CheckBox x:Name="ChkHideAfterRun" Content="コマンド起動後、TinyCalc画面を非表示にする" Margin="0,0,0,14"/>
+        <CheckBox x:Name="ChkHideAfterRun" Content="コマンド起動後、TinyCalc画面を非表示にする" Margin="0,0,0,8"/>
+        <CheckBox x:Name="ChkDock" Content="タスクバーに張り付く (画面の下端に吸着)" Margin="0,0,0,4"
+                  Checked="Dock_Changed" Unchecked="Dock_Changed"/>
+        <StackPanel x:Name="DockPosPanel" Orientation="Horizontal" Margin="16,0,0,4">
+            <TextBlock Text="吸着位置:" VerticalAlignment="Center" Margin="0,0,8,0"/>
+            <RadioButton x:Name="RdoDockLeft" Content="左" GroupName="DockPos" Margin="0,0,10,0" VerticalAlignment="Center"/>
+            <RadioButton x:Name="RdoDockCenter" Content="中央" GroupName="DockPos" Margin="0,0,10,0" VerticalAlignment="Center"/>
+            <RadioButton x:Name="RdoDockRight" Content="右" GroupName="DockPos" VerticalAlignment="Center"/>
+        </StackPanel>
+        <TextBlock Text="※ 張り付き中はドラッグで動かせません。チェックを外すと前の位置に戻ります。&#x0a;　 「常に手前に表示」と組み合わせると、タスクバーの続きのように使えます。"
+                   Foreground="Gray" FontSize="11" Margin="16,0,0,14"/>
         <TextBlock Text="※ タイトルバーはアプリ固有の細いバー (16px) で固定です。&#x0a;　 バーのドラッグか、入力欄の右クリック →「移動」で動かせます。"
                    Foreground="Gray" FontSize="11" Margin="0,0,0,14"/>
 

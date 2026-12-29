@@ -35,7 +35,12 @@ public partial class MainWindow : Window
         };
         // Follow Windows theme changes while running.
         SystemEvents.UserPreferenceChanged += OnUserPreferenceChanged;
-        Closed += (_, _) => SystemEvents.UserPreferenceChanged -= OnUserPreferenceChanged;
+        SystemEvents.DisplaySettingsChanged += OnDisplaySettingsChanged;
+        Closed += (_, _) =>
+        {
+            SystemEvents.UserPreferenceChanged -= OnUserPreferenceChanged;
+            SystemEvents.DisplaySettingsChanged -= OnDisplaySettingsChanged;
+        };
 
         RestoreWindowBounds();
         ApplyDisplaySettings(adjustHeight: false);
@@ -47,12 +52,13 @@ public partial class MainWindow : Window
             if (!_justCalculated) { /* plain edit */ }
         };
         LocationChanged += (_, _) => SaveBounds();
-        SizeChanged += (_, _) => SaveBounds();
+        SizeChanged += (_, _) => { SaveBounds(); ApplyDock(); };
         PreviewMouseLeftButtonDown += OnPreviewMouseLeftButtonDown;
         Loaded += (_, _) =>
         {
             // Fit the height exactly (also heals any drift saved by older versions).
             NormalizeHeightToField();
+            ApplyDock();
             InputBox.Focus();
             InputBox.SelectAll();
             // Everything that is not needed to show the window waits until
@@ -99,8 +105,15 @@ public partial class MainWindow : Window
         try
         {
             if (e.Category != UserPreferenceCategory.General) return;
-            Dispatcher.BeginInvoke(new Action(ApplyTheme));
+            // A taskbar move also arrives here; re-dock with the re-theme.
+            Dispatcher.BeginInvoke(new Action(() => { ApplyTheme(); ApplyDock(); }));
         }
+        catch { /* a callback must not throw */ }
+    }
+
+    private void OnDisplaySettingsChanged(object? sender, EventArgs e)
+    {
+        try { Dispatcher.BeginInvoke(new Action(ApplyDock)); }
         catch { /* a callback must not throw */ }
     }
 
@@ -244,7 +257,7 @@ public partial class MainWindow : Window
             Topmost = true;
             Topmost = false;
         }
-        Dispatcher.BeginInvoke(new Action(NormalizeHeightToField),
+        Dispatcher.BeginInvoke(new Action(() => { NormalizeHeightToField(); ApplyDock(); }),
             System.Windows.Threading.DispatcherPriority.Render);
         InputBox.Focus();
         InputBox.SelectAll();
@@ -369,6 +382,7 @@ public partial class MainWindow : Window
 
     private void TitleStrip_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
+        if (_settings.DockToTaskbar) return; // docked: position is owned by the dock
         if (e.ButtonState == MouseButtonState.Pressed && e.ClickCount == 1)
         {
             try { DragMove(); } catch { /* released mid-drag */ }
@@ -386,6 +400,7 @@ public partial class MainWindow : Window
 
     private void OnPreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
+        if (_settings.DockToTaskbar) { _pendingMove = false; Cursor = System.Windows.Input.Cursors.Arrow; return; }
         if (!_pendingMove) return;
         _pendingMove = false;
         Cursor = System.Windows.Input.Cursors.Arrow;
@@ -416,6 +431,17 @@ public partial class MainWindow : Window
         if (w.ShowDialog() == true)
         {
             ApplyDisplaySettings(adjustHeight: true);
+            if (_settings.DockToTaskbar)
+            {
+                ApplyDock();
+            }
+            else if (_settings.Left is double fl && _settings.Top is double ft)
+            {
+                // Undocked: go back to the last free position (SaveBounds
+                // never overwrote it while docked).
+                Left = fl;
+                Top = ft;
+            }
             if (w.ClearHistoryRequested) _historyIndex = -1;
         }
     }
@@ -426,6 +452,11 @@ public partial class MainWindow : Window
     {
         if (_settings.Width is > 0) Width = _settings.Width.Value;
         if (_settings.Height is > 0) Height = _settings.Height.Value;
+        if (_settings.DockToTaskbar)
+        {
+            ApplyDock();
+            return;
+        }
         double left = _settings.Left ?? (SystemParameters.WorkArea.Width - Width) / 2;
         double top = _settings.Top ?? (SystemParameters.WorkArea.Height - Height) / 2;
         // Pull back on-screen if the saved position is outside the work area.
@@ -435,9 +466,43 @@ public partial class MainWindow : Window
         Top = top;
     }
 
+    /// <summary>
+    /// Dock mode: sit on the bottom edge of the work area (i.e. directly
+    /// above the taskbar when it is at the bottom) at the chosen side.
+    /// The work area already excludes the taskbar, whatever side it is on.
+    /// </summary>
+    private void ApplyDock()
+    {
+        if (!_settings.DockToTaskbar) return;
+        try
+        {
+            var wa = SystemParameters.WorkArea;
+            double h = ActualHeight > 0 ? ActualHeight : Height;
+            double newTop = wa.Bottom - h;
+            double newLeft = _settings.DockPosition switch
+            {
+                "Right" => wa.Right - Width,
+                "Center" => wa.Left + (wa.Width - Width) / 2,
+                _ => wa.Left,
+            };
+            if (Math.Abs(Top - newTop) > 0.5) Top = newTop;
+            if (Math.Abs(Left - newLeft) > 0.5) Left = newLeft;
+        }
+        catch { /* docking is cosmetic; never take the app down */ }
+    }
+
     private void SaveBounds()
     {
         if (!IsLoaded || WindowState != WindowState.Normal) return;
+        if (_settings.DockToTaskbar)
+        {
+            // While docked, keep the last free Left/Top untouched so
+            // undocking returns there; only the size follows the window.
+            _settings.Width = Width;
+            _settings.Height = Height;
+            SettingsService.Save(_settings);
+            return;
+        }
         _settings.Left = Left;
         _settings.Top = Top;
         _settings.Width = Width;
