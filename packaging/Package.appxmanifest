@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  TinyCalc MSIX manifest (Microsoft Store build).
+
+  BEFORE building a submittable package, replace the two PLACEHOLDER
+  values in <Identity> with the values shown in Partner Center for the
+  reserved app (Partner Center > App identity):
+    Name      -> "Package / Identity / Name"
+    Publisher -> "Package / Identity / Publisher"
+  Also keep Version in sync with the app version (4 parts, e.g. 0.1.6.0).
+-->
+<Package xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+         xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+         xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"
+         xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+         IgnorableNamespaces="uap desktop rescap">
+  <Identity Name="PLACEHOLDER-Identity-Name"
+            Publisher="CN=PLACEHOLDER-Publisher"
+            Version="0.1.6.0"
+            ProcessorArchitecture="x64" />
+  <Properties>
+    <DisplayName>TinyCalc</DisplayName>
+    <PublisherDisplayName>wellvil</PublisherDisplayName>
+    <Logo>Assets\StoreLogo.png</Logo>
+  </Properties>
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.17763.0" MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+  <Resources>
+    <Resource Language="ja-JP" />
+  </Resources>
+  <Applications>
+    <Application Id="TinyCalc" Executable="TinyCalc.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements DisplayName="TinyCalc"
+                          Description="1行入力の小さな電卓＆ランチャー"
+                          Square150x150Logo="Assets\Square150x150Logo.png"
+                          Square44x44Logo="Assets\Square44x44Logo.png"
+                          BackgroundColor="transparent">
+        <uap:DefaultTile Wide310x150Logo="Assets\Wide310x150Logo.png"
+                         Square71x71Logo="Assets\Square71x71Logo.png"
+                         Square310x310Logo="Assets\Square310x310Logo.png" />
+        <uap:SplashScreen Image="Assets\SplashScreen.png" />
+      </uap:VisualElements>
+      <Extensions>
+        <!-- Startup in the packaged build. The app toggles this task via
+             Windows.ApplicationModel.StartupTask (SettingsService). -->
+        <desktop:Extension Category="windows.startupTask"
+                           Executable="TinyCalc.exe"
+                           EntryPoint="Windows.FullTrustApplication">
+          <desktop:StartupTask TaskId="TinyCalcStartupTask" Enabled="false" DisplayName="TinyCalc" />
+        </desktop:Extension>
+      </Extensions>
+    </Application>
+  </Applications>
+  <Capabilities>
+    <rescap:Capability Name="runFullTrust" />
+  </Capabilities>
+</Package>

@@ -123,4 +123,57 @@ public static class SettingsService
     }
 
     public static bool IsStartupRegistered() => GetStartupCommand() != null;
+
+    // ----- startup in the MSIX (Store) build: the manifest StartupTask -----
+
+    public const string StartupTaskId = "TinyCalcStartupTask";
+
+    /// <summary>
+    /// Startup registration that works in both builds: StartupTask when
+    /// packaged, the HKCU Run key otherwise. Returns null on success.
+    /// </summary>
+    public static async Task<string?> ApplyStartupAsync(bool enable)
+    {
+        if (!Packaging.IsPackaged) return ApplyStartup(enable);
+        try
+        {
+            var task = await Windows.ApplicationModel.StartupTask.GetAsync(StartupTaskId);
+            if (!enable)
+            {
+                task.Disable();
+                return null;
+            }
+            var state = await task.RequestEnableAsync();
+            return state switch
+            {
+                Windows.ApplicationModel.StartupTaskState.Enabled => null,
+                Windows.ApplicationModel.StartupTaskState.DisabledByUser =>
+                    "スタートアップは Windows 側で無効にされています。タスク マネージャー →「スタートアップ アプリ」で TinyCalc を有効にしてください",
+                _ => $"スタートアップを有効にできませんでした (状態: {state})",
+            };
+        }
+        catch (Exception ex)
+        {
+            return ex.Message;
+        }
+    }
+
+    /// <summary>StartupTask state text in the packaged build; null in the zip build.</summary>
+    public static async Task<string?> GetPackagedStartupStateAsync()
+    {
+        if (!Packaging.IsPackaged) return null;
+        try
+        {
+            var task = await Windows.ApplicationModel.StartupTask.GetAsync(StartupTaskId);
+            return task.State switch
+            {
+                Windows.ApplicationModel.StartupTaskState.Enabled => "有効 (Store版: スタートアップタスク)",
+                Windows.ApplicationModel.StartupTaskState.Disabled => "無効 (Store版: スタートアップタスク)",
+                Windows.ApplicationModel.StartupTaskState.DisabledByUser => "Windows 側で無効化されています (タスク マネージャーで変更できます)",
+                Windows.ApplicationModel.StartupTaskState.DisabledByPolicy => "ポリシーで無効化されています",
+                _ => task.State.ToString(),
+            };
+        }
+        catch { return null; }
+    }
 }

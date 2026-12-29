@@ -86,10 +86,10 @@ public partial class SettingsWindow : Window
         // When a button has focus, Enter means "press that button" (same rule as Tiny Calendar Widget).
         if (Keyboard.FocusedElement is System.Windows.Controls.Button) return;
         if (e.Key == Key.Escape) { DialogResult = false; Close(); e.Handled = true; }
-        else if (e.Key == Key.Enter) { Save(); e.Handled = true; }
+        else if (e.Key == Key.Enter) { _ = Save(); e.Handled = true; }
     }
 
-    private void Save()
+    private async Task Save()
     {
         if (CmbFont.SelectedItem is string name) _settings.FontName = name;
         if (double.TryParse(CmbSize.SelectedItem as string, out double size))
@@ -105,7 +105,7 @@ public partial class SettingsWindow : Window
         if (_settings.UseFloatingBall) _settings.AlwaysOnTop = false;
         _settings.BallSize = CmbBallSize.SelectedIndex switch { 0 => 28, 2 => 44, 3 => 56, _ => 36 };
         _settings.BallOpacity = SldBallOpacity.Value / 100.0;
-        string? err = SettingsService.ApplyStartup(_settings.StartWithWindows);
+        string? err = await SettingsService.ApplyStartupAsync(_settings.StartWithWindows);
         SettingsService.Save(_settings);
         if (err != null)
         {
@@ -117,8 +117,14 @@ public partial class SettingsWindow : Window
         Close();
     }
 
-    private void UpdateStartupStatus()
+    private async void UpdateStartupStatus()
     {
+        string? packaged = await SettingsService.GetPackagedStartupStateAsync();
+        if (packaged != null)
+        {
+            StartupStatus.Text = $"スタートアップ登録: {packaged}";
+            return;
+        }
         string? command = SettingsService.GetStartupCommand();
         if (command == null)
         {
@@ -131,7 +137,7 @@ public partial class SettingsWindow : Window
             : $"スタートアップ登録: 別の場所が登録されています\n{command}\n※ チェックを入れて保存すると、現在の場所に直ります";
     }
 
-    private void Ok_Click(object sender, RoutedEventArgs e) => Save();
+    private async void Ok_Click(object sender, RoutedEventArgs e) => await Save();
     private void Cancel_Click(object sender, RoutedEventArgs e) { DialogResult = false; Close(); }
 
     private void ClearHistory_Click(object sender, RoutedEventArgs e)

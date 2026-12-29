@@ -1,4 +1,4 @@
-# TinyCalc - SPEC v0.1.5 (2026-12-16)
+# TinyCalc - SPEC v0.1.6 (2026-12-16)
 
 ## Goal
 小さなウィンドウの電卓＆ランチャー。最近の「ファイル名を指定して実行」(Win+R) の
@@ -47,6 +47,18 @@
 - 数字と演算子・括弧だけ (関数・定数名を含む) で構成され、数字を含む → 計算
 - それ以外 → 実行
 - 計算式らしいのに計算できない場合は音と赤枠で知らせ、入力は残す
+
+## v0.1.6
+- Microsoft Store 配布の準備 (MSIX 対応)。コードは zip 版と共通で、実行時に
+  GetCurrentPackageFullName でパッケージ環境を判定 (app/Packaging.cs)。
+  パッケージ環境ではスタートアップ登録を StartupTask (TaskId=TinyCalcStartupTask、
+  マニフェスト宣言) に切り替え、ApplyStartupAsync が両対応。設定画面の
+  スタートアップ表示もパッケージ時はタスク状態を表示。
+  TFM を net8.0-windows10.0.19041.0 へ変更 (WinRT の StartupTask 用)。
+- packaging/: Package.appxmanifest (Identity は Partner Center の値で
+  差し替える PLACEHOLDER)、Assets (アイコンから生成)、build-msix.bat
+  (自己完結 publish → makeappx pack)、README-store.md (登録〜提出の手順)。
+  提出自体はユーザーのアカウント登録・名前予約が前提で未実施。
 
 ## v0.1.5
 - フローティングボール (設定で有効化、既定OFF。ボール使用中は「常に手前に表示」は

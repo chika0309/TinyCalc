@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """Generate the distribution README.txt (UTF-8 BOM, CRLF) for TinyCalc."""
-VERSION = "0.1.5"
+VERSION = "0.1.6"
 lines = [
 f"TinyCalc  バージョン {VERSION}",
 "小さな電卓＆ランチャー",
@@ -64,6 +64,9 @@ f"  ・自己完結版 (TinyCalc-v{VERSION}-selfcontained.zip) はランタイ�
 "  一切行いません。入力した内容が外部に送信されることはありません。",
 "",
 "■ バージョン履歴",
+"  0.1.6 (2026-12-30) Microsoft Store 配布の準備 (MSIX 対応)。",
+"                     Store 版ではスタートアップ登録を Store の仕組みに",
+"                     切り替えます (zip 版の動作は従来どおり)",
 "  0.1.5 (2026-12-29) フローティングボールを追加 (設定で有効化)。",
 "                     本体が他のウィンドウに大きく覆われるとボールだけを残して",
 "                     隠れ、ボールにマウスを置くと本体が前面に出ます。",

@@ -75,7 +75,7 @@ public partial class MainWindow : Window
                 // the Run value with the CURRENT exe path. This covers a missing
                 // Run key, a path left stale by moving the app to another folder,
                 // and a Task Manager "disabled" flag.
-                if (_settings.StartWithWindows) SettingsService.ApplyStartup(true);
+                if (_settings.StartWithWindows) _ = SettingsService.ApplyStartupAsync(true);
             }), System.Windows.Threading.DispatcherPriority.Background);
         };
     }

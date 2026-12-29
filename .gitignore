@@ -5,3 +5,7 @@ publish-sc/
 installer/Output/
 *.zip
 README.txt
+
+# MSIX build leftovers
+packaging/AppxContent/
+packaging/Output/
