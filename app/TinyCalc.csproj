@@ -11,8 +11,8 @@
     <Product>TinyCalc</Product>
     <Title>TinyCalc</Title>
     <AssemblyName>TinyCalc</AssemblyName>
-    <Version>0.1.4</Version>
-    <FileVersion>0.1.4.0</FileVersion>
+    <Version>0.1.5</Version>
+    <FileVersion>0.1.5.0</FileVersion>
     <ApplicationIcon>icon.ico</ApplicationIcon>
     <PublishSingleFile>false</PublishSingleFile>
     <!-- Precompile to native code at publish time: less JIT work at launch. -->

@@ -17,6 +17,11 @@ public sealed class AppSettings
     public bool HideAfterRun { get; set; }          // default: do NOT hide after launching a command
     public bool DockToTaskbar { get; set; }         // stick to the bottom edge, just above the taskbar
     public string DockPosition { get; set; } = "Left"; // Left | Center | Right
+    public bool UseFloatingBall { get; set; }       // floating ball; main hides only when covered by other windows
+    public double BallSize { get; set; } = 36;      // ball diameter in DIPs (28..56)
+    public double BallOpacity { get; set; } = 0.7;  // ball opacity (0.2..1.0)
+    public double? BallLeft { get; set; }
+    public double? BallTop { get; set; }
     public bool ShowTitleBar { get; set; } = true;  // legacy (v0.0.2): kept for migration only
     /// <summary>Always | ActiveOnly | Never. Null until migrated from the legacy bool.</summary>
     public string? TitleBarMode { get; set; }

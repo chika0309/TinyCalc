@@ -54,11 +54,15 @@ public partial class MainWindow : Window
         LocationChanged += (_, _) => SaveBounds();
         SizeChanged += (_, _) => { SaveBounds(); ApplyDock(); };
         PreviewMouseLeftButtonDown += OnPreviewMouseLeftButtonDown;
+        Activated += (_, _) => { _isActive = true; _coveredStreak = 0; };
+        Deactivated += (_, _) => { _isActive = false; _lastDeactivatedUtc = DateTime.UtcNow; _coveredStreak = 0; };
+
         Loaded += (_, _) =>
         {
             // Fit the height exactly (also heals any drift saved by older versions).
             NormalizeHeightToField();
             ApplyDock();
+            ApplyBallSettings();
             InputBox.Focus();
             InputBox.SelectAll();
             // Everything that is not needed to show the window waits until
@@ -247,6 +251,8 @@ public partial class MainWindow : Window
     /// </summary>
     public void ShowFromTray()
     {
+        _inTray = false;
+        _hiddenByBall = false;
         Show();
         if (WindowState != WindowState.Normal) WindowState = WindowState.Normal;
         EnsureOnScreen();
@@ -277,8 +283,10 @@ public partial class MainWindow : Window
         {
             // Close button = hide to tray (resident app).
             e.Cancel = true;
+            _inTray = true;
             SaveBounds();
             Hide();
+            UpdateBallVisibility();
             return;
         }
         SaveBounds();
@@ -288,6 +296,8 @@ public partial class MainWindow : Window
     private void ExitApp()
     {
         _reallyExit = true;
+        _watchTimer?.Stop();
+        _ball?.Close();
         _tray?.Dispose();
         System.Windows.Application.Current.Shutdown();
     }
@@ -305,7 +315,8 @@ public partial class MainWindow : Window
 
     private void ApplyDisplaySettings(bool adjustHeight)
     {
-        Topmost = _settings.AlwaysOnTop;
+        // Ball mode and always-on-top are mutually exclusive by design.
+        Topmost = _settings.AlwaysOnTop && !_settings.UseFloatingBall;
         try { InputBox.FontFamily = new System.Windows.Media.FontFamily(_settings.FontName); }
         catch { /* unknown font: keep default */ }
         InputBox.FontSize = _settings.FontSize;
@@ -377,8 +388,10 @@ public partial class MainWindow : Window
     private void CloseBtn_Click(object sender, RoutedEventArgs e)
     {
         // The field's own X: hide to tray (same as a normal close button).
+        _inTray = true;
         SaveBounds();
         Hide();
+        UpdateBallVisibility();
     }
 
     private void TitleStrip_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
@@ -415,8 +428,10 @@ public partial class MainWindow : Window
 
     private void OpenAbout()
     {
+        _modalOpen = true;
         var w = new AboutWindow { Owner = this };
         w.ShowDialog();
+        _modalOpen = false;
     }
 
     private void ClearHistory_Click(object sender, RoutedEventArgs e)
@@ -428,8 +443,11 @@ public partial class MainWindow : Window
 
     private void OpenSettings()
     {
+        _modalOpen = true;
         var w = new SettingsWindow(_settings) { Owner = this };
-        if (w.ShowDialog() == true)
+        bool ok = w.ShowDialog() == true;
+        _modalOpen = false;
+        if (ok)
         {
             ApplyDisplaySettings(adjustHeight: true);
             if (_settings.DockToTaskbar)
@@ -443,6 +461,7 @@ public partial class MainWindow : Window
                 Left = fl;
                 Top = ft;
             }
+            ApplyBallSettings();
             if (w.ClearHistoryRequested) _historyIndex = -1;
         }
     }
@@ -509,6 +528,233 @@ public partial class MainWindow : Window
         _settings.Width = Width;
         _settings.Height = Height;
         SettingsService.Save(_settings);
+    }
+
+    // ---------- floating ball (v0.1.5) ----------
+    // While ball mode is on, the main window is a normal (non-topmost)
+    // window. A watcher checks every 600ms whether other windows cover
+    // >= 40% of it (twice in a row, and only while it is inactive, no
+    // dialog is open and it was not just shown); then it hides and only
+    // the ball remains. The ball is always visible in this mode (except
+    // while a fullscreen app is in front, or the app is hidden to tray).
+
+    private BallWindow? _ball;
+    private System.Windows.Threading.DispatcherTimer? _watchTimer;
+    private bool _isActive;
+    private bool _modalOpen;
+    private bool _inTray;
+    private bool _hiddenByBall;
+    private int _coveredStreak;
+    private DateTime _lastDeactivatedUtc = DateTime.MinValue;
+    private DateTime _shownUtc = DateTime.MinValue;
+
+    private void ApplyBallSettings()
+    {
+        if (!_settings.UseFloatingBall)
+        {
+            _watchTimer?.Stop();
+            _ball?.Close();
+            _ball = null;
+            return;
+        }
+        if (_ball == null)
+        {
+            _ball = new BallWindow();
+            _ball.ShowMainRequested += ShowFromBall;
+            _ball.SettingsRequested += () => { ShowFromBall(); OpenSettings(); };
+            _ball.ExitRequested += ExitApp;
+            _ball.PositionChanged += (l, t) =>
+            {
+                _settings.BallLeft = l;
+                _settings.BallTop = t;
+                SettingsService.Save(_settings);
+            };
+            var wa = SystemParameters.WorkArea;
+            _ball.Left = _settings.BallLeft ?? (wa.Right - _settings.BallSize - 16);
+            _ball.Top = _settings.BallTop ?? (wa.Bottom - _settings.BallSize - 16);
+        }
+        _ball.ApplyAppearance(_settings.BallSize, _settings.BallOpacity);
+        _ball.ClampToWorkArea();
+        UpdateBallVisibility();
+        if (_watchTimer == null)
+        {
+            _watchTimer = new System.Windows.Threading.DispatcherTimer
+            {
+                Interval = TimeSpan.FromMilliseconds(600)
+            };
+            _watchTimer.Tick += (_, _) => WatchTick();
+        }
+        _watchTimer.Start();
+    }
+
+    private void UpdateBallVisibility()
+    {
+        if (_ball == null) return;
+        if (!_settings.UseFloatingBall || _inTray || ForegroundIsFullscreen())
+        {
+            if (_ball.IsVisible) _ball.Hide();
+        }
+        else if (!_ball.IsVisible)
+        {
+            _ball.Show();
+        }
+    }
+
+    private void WatchTick()
+    {
+        try
+        {
+            UpdateBallVisibility();
+            if (!IsVisible || _isActive || _modalOpen || _pendingMove) { _coveredStreak = 0; return; }
+            if ((DateTime.UtcNow - _lastDeactivatedUtc).TotalMilliseconds < 700) return;
+            if ((DateTime.UtcNow - _shownUtc).TotalMilliseconds < 1000) return;
+            if (CoveredRatio() >= 0.4)
+            {
+                if (++_coveredStreak >= 2)
+                {
+                    _coveredStreak = 0;
+                    _hiddenByBall = true;
+                    Hide();
+                    UpdateBallVisibility();
+                }
+            }
+            else
+            {
+                _coveredStreak = 0;
+            }
+        }
+        catch { /* the watcher must never take the app down */ }
+    }
+
+    /// <summary>Bring the main window to the front from the ball (hover or menu).</summary>
+    private void ShowFromBall()
+    {
+        _inTray = false;
+        _hiddenByBall = false;
+        _coveredStreak = 0;
+        if (!IsVisible) Show();
+        if (WindowState != WindowState.Normal) WindowState = WindowState.Normal;
+        var hwnd = new WindowInteropHelper(this).Handle;
+        if (hwnd != IntPtr.Zero)
+            SetWindowPos(hwnd, IntPtr.Zero /* HWND_TOP */, 0, 0, 0, 0, 0x0001 | 0x0002 /* NOSIZE|NOMOVE */);
+        Activate();
+        _shownUtc = DateTime.UtcNow;
+        Dispatcher.BeginInvoke(new Action(() => { NormalizeHeightToField(); ApplyDock(); }),
+            System.Windows.Threading.DispatcherPriority.Render);
+        InputBox.Focus();
+        InputBox.SelectAll();
+    }
+
+    // ----- occlusion measurement -----
+
+    private delegate bool EnumWindowsProc(IntPtr hWnd, IntPtr lParam);
+
+    [DllImport("user32.dll")]
+    private static extern bool EnumWindows(EnumWindowsProc cb, IntPtr lParam);
+
+    [DllImport("user32.dll")]
+    private static extern bool IsIconic(IntPtr hWnd);
+
+    [DllImport("user32.dll")]
+    private static extern bool IsWindowVisible(IntPtr hWnd);
+
+    [DllImport("user32.dll")]
+    private static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint pid);
+
+    [DllImport("user32.dll", EntryPoint = "GetWindowLong")]
+    private static extern int GetWindowLong(IntPtr hWnd, int nIndex);
+
+    [DllImport("dwmapi.dll")]
+    private static extern int DwmGetWindowAttribute(IntPtr hWnd, int attr, out int val, int size);
+
+    [DllImport("user32.dll")]
+    private static extern bool SetWindowPos(IntPtr hWnd, IntPtr hWndInsertAfter, int x, int y, int cx, int cy, uint flags);
+
+    [DllImport("user32.dll")]
+    private static extern IntPtr GetForegroundWindow();
+
+    [DllImport("user32.dll")]
+    private static extern IntPtr MonitorFromWindow(IntPtr hWnd, uint dwFlags);
+
+    [DllImport("user32.dll")]
+    private static extern bool GetMonitorInfo(IntPtr hMonitor, ref MONITORINFO lpmi);
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    private static extern int GetClassName(IntPtr hWnd, System.Text.StringBuilder lpClassName, int nMaxCount);
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct MONITORINFO
+    {
+        public int cbSize;
+        public RECT rcMonitor;
+        public RECT rcWork;
+        public uint dwFlags;
+    }
+
+    /// <summary>Fraction (0..1) of the main window covered by other apps' windows above it.</summary>
+    private double CoveredRatio()
+    {
+        var hwnd = new WindowInteropHelper(this).Handle;
+        if (hwnd == IntPtr.Zero || !IsVisible) return 0;
+        if (!GetWindowRect(hwnd, out var mr)) return 0;
+        long area = (long)(mr.Right - mr.Left) * (mr.Bottom - mr.Top);
+        if (area <= 0) return 0;
+        var rects = new List<RECT>();
+        uint myPid = (uint)Environment.ProcessId;
+        EnumWindows((h, _) =>
+        {
+            if (h == hwnd) return false; // everything below us does not cover us
+            if (!IsWindowVisible(h) || IsIconic(h)) return true;
+            GetWindowThreadProcessId(h, out uint pid);
+            if (pid == myPid) return true;
+            int ex = GetWindowLong(h, -20 /* GWL_EXSTYLE */);
+            if ((ex & 0x20) != 0 || (ex & 0x80) != 0) return true; // transparent / tool window
+            if (DwmGetWindowAttribute(h, 14 /* DWMWA_CLOAKED */, out int cloaked, 4) == 0 && cloaked != 0) return true;
+            if (!GetWindowRect(h, out var r)) return true;
+            int x1 = Math.Max(r.Left, mr.Left), y1 = Math.Max(r.Top, mr.Top);
+            int x2 = Math.Min(r.Right, mr.Right), y2 = Math.Min(r.Bottom, mr.Bottom);
+            if (x2 > x1 && y2 > y1)
+                rects.Add(new RECT { Left = x1, Top = y1, Right = x2, Bottom = y2 });
+            return true;
+        }, IntPtr.Zero);
+        if (rects.Count == 0) return 0;
+        // Union area by coordinate compression (exact, no double counting).
+        var xs = rects.SelectMany(r => new[] { r.Left, r.Right }).Distinct().OrderBy(v => v).ToList();
+        var ys = rects.SelectMany(r => new[] { r.Top, r.Bottom }).Distinct().OrderBy(v => v).ToList();
+        long covered = 0;
+        for (int i = 0; i + 1 < xs.Count; i++)
+        {
+            for (int j = 0; j + 1 < ys.Count; j++)
+            {
+                int cx = (xs[i] + xs[i + 1]) / 2, cy = (ys[j] + ys[j + 1]) / 2;
+                if (rects.Any(r => cx >= r.Left && cx < r.Right && cy >= r.Top && cy < r.Bottom))
+                    covered += (long)(xs[i + 1] - xs[i]) * (ys[j + 1] - ys[j]);
+            }
+        }
+        return (double)covered / area;
+    }
+
+    private bool ForegroundIsFullscreen()
+    {
+        try
+        {
+            var fg = GetForegroundWindow();
+            if (fg == IntPtr.Zero) return false;
+            GetWindowThreadProcessId(fg, out uint pid);
+            if (pid == (uint)Environment.ProcessId) return false;
+            if (!GetWindowRect(fg, out var r)) return false;
+            IntPtr mon = MonitorFromWindow(fg, 2 /* MONITOR_DEFAULTTONEAREST */);
+            var mi = new MONITORINFO { cbSize = Marshal.SizeOf<MONITORINFO>() };
+            if (!GetMonitorInfo(mon, ref mi)) return false;
+            bool full = r.Left <= mi.rcMonitor.Left && r.Top <= mi.rcMonitor.Top
+                     && r.Right >= mi.rcMonitor.Right && r.Bottom >= mi.rcMonitor.Bottom;
+            if (!full) return false;
+            var sb = new System.Text.StringBuilder(256);
+            GetClassName(fg, sb, sb.Capacity);
+            string cls = sb.ToString();
+            return cls != "Progman" && cls != "WorkerW" && cls != "Shell_TrayWnd";
+        }
+        catch { return false; }
     }
 
     // ---------- input handling ----------

@@ -35,6 +35,14 @@ public partial class SettingsWindow : Window
         RdoDockRight.IsChecked = settings.DockPosition == "Right";
         DockPosPanel.IsEnabled = settings.DockToTaskbar;
 
+        ChkBall.IsChecked = settings.UseFloatingBall;
+        CmbBallSize.ItemsSource = new[] { "小 (28)", "中 (36)", "大 (44)", "特大 (56)" };
+        CmbBallSize.SelectedIndex = settings.BallSize switch { 28 => 0, 44 => 2, 56 => 3, _ => 1 };
+        SldBallOpacity.Value = Math.Round(settings.BallOpacity * 100);
+        TxtBallOpacity.Text = $"{SldBallOpacity.Value:0}%";
+        BallPanel.IsEnabled = settings.UseFloatingBall;
+        ChkTopmost.IsEnabled = !settings.UseFloatingBall;
+
         PreviewKeyDown += OnPreviewKeyDown;
         Loaded += (_, _) => { UpdatePreview(); UpdateStartupStatus(); ChkStart.Focus(); };
     }
@@ -44,6 +52,21 @@ public partial class SettingsWindow : Window
     private void Dock_Changed(object sender, RoutedEventArgs e)
     {
         if (DockPosPanel != null) DockPosPanel.IsEnabled = ChkDock.IsChecked == true;
+    }
+
+    private void Ball_Changed(object sender, RoutedEventArgs e)
+    {
+        if (BallPanel != null) BallPanel.IsEnabled = ChkBall.IsChecked == true;
+        if (ChkTopmost != null)
+        {
+            ChkTopmost.IsEnabled = ChkBall.IsChecked != true;
+            if (ChkBall.IsChecked == true) ChkTopmost.IsChecked = false;
+        }
+    }
+
+    private void BallOpacity_Changed(object sender, RoutedPropertyChangedEventArgs<double> e)
+    {
+        if (TxtBallOpacity != null) TxtBallOpacity.Text = $"{e.NewValue:0}%";
     }
 
     private void UpdatePreview()
@@ -78,6 +101,10 @@ public partial class SettingsWindow : Window
         _settings.DockPosition =
             RdoDockCenter.IsChecked == true ? "Center" :
             RdoDockRight.IsChecked == true ? "Right" : "Left";
+        _settings.UseFloatingBall = ChkBall.IsChecked == true;
+        if (_settings.UseFloatingBall) _settings.AlwaysOnTop = false;
+        _settings.BallSize = CmbBallSize.SelectedIndex switch { 0 => 28, 2 => 44, 3 => 56, _ => 36 };
+        _settings.BallOpacity = SldBallOpacity.Value / 100.0;
         string? err = SettingsService.ApplyStartup(_settings.StartWithWindows);
         SettingsService.Save(_settings);
         if (err != null)

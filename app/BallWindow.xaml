@@ -1,0 +1,32 @@
+<Window x:Class="TinyCalc.BallWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="TinyCalc Ball"
+        Width="36" Height="36"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        Topmost="True"
+        ShowInTaskbar="False"
+        ShowActivated="False"
+        ResizeMode="NoResize">
+    <!-- Floating ball shown while the ball feature is on. It stays inside
+         the work area (never over the taskbar), shows the main window when
+         hovered for a short dwell, and can be dragged to move. -->
+    <Grid x:Name="BallRoot" Background="Transparent"
+          MouseLeftButtonDown="Ball_MouseLeftButtonDown"
+          MouseEnter="Ball_MouseEnter"
+          MouseLeave="Ball_MouseLeave">
+        <Grid.ContextMenu>
+            <ContextMenu>
+                <MenuItem Header="本体を表示" Click="ShowMain_Click"/>
+                <MenuItem Header="設定..." Click="Settings_Click"/>
+                <Separator/>
+                <MenuItem Header="終了" Click="Exit_Click"/>
+            </ContextMenu>
+        </Grid.ContextMenu>
+        <Ellipse x:Name="BallCircle" Fill="#1F2A44" Stroke="#C9A227" StrokeThickness="1.5"/>
+        <TextBlock x:Name="BallLabel" Text="TC" Foreground="White" FontWeight="Bold"
+                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+    </Grid>
+</Window>

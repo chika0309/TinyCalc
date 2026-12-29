@@ -37,6 +37,22 @@
             <RadioButton x:Name="RdoDockRight" Content="右" GroupName="DockPos" VerticalAlignment="Center"/>
         </StackPanel>
         <TextBlock Text="※ 張り付き中はドラッグで動かせません。チェックを外すと前の位置に戻ります。&#x0a;　 「常に手前に表示」と組み合わせると、タスクバーの続きのように使えます。"
+                   Foreground="Gray" FontSize="11" Margin="16,0,0,8"/>
+        <CheckBox x:Name="ChkBall" Content="フローティングボールを使う" Margin="0,0,0,4"
+                  Checked="Ball_Changed" Unchecked="Ball_Changed"/>
+        <StackPanel x:Name="BallPanel" Margin="16,0,0,4">
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                <TextBlock Text="ボールの大きさ:" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                <ComboBox x:Name="CmbBallSize" Width="110"/>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="透明度:" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                <Slider x:Name="SldBallOpacity" Minimum="20" Maximum="100" Width="150"
+                        VerticalAlignment="Center" ValueChanged="BallOpacity_Changed"/>
+                <TextBlock x:Name="TxtBallOpacity" Text="70%" VerticalAlignment="Center" Margin="8,0,0,0"/>
+            </StackPanel>
+        </StackPanel>
+        <TextBlock Text="※ 本体が他のウィンドウに大きく覆われたら、ボールだけを残して本体が隠れます。&#x0a;　 ボールにマウスを少し置くと本体が前面に出ます。ボール使用中は&#x0a;　 「常に手前に表示」は使えません。ボールはタスクバーの上には置けません。"
                    Foreground="Gray" FontSize="11" Margin="16,0,0,14"/>
         <TextBlock Text="※ 移動は、右上の「TinyCalc」表示部分のドラッグか、&#x0a;　 入力欄の右クリック →「移動」でできます。"
                    Foreground="Gray" FontSize="11" Margin="0,0,0,14"/>
