@@ -38,7 +38,7 @@
         </StackPanel>
         <TextBlock Text="※ 張り付き中はドラッグで動かせません。チェックを外すと前の位置に戻ります。&#x0a;　 「常に手前に表示」と組み合わせると、タスクバーの続きのように使えます。"
                    Foreground="Gray" FontSize="11" Margin="16,0,0,14"/>
-        <TextBlock Text="※ タイトルバーはアプリ固有の細いバー (16px) で固定です。&#x0a;　 バーのドラッグか、入力欄の右クリック →「移動」で動かせます。"
+        <TextBlock Text="※ 移動は、右上の「TinyCalc」表示部分のドラッグか、&#x0a;　 入力欄の右クリック →「移動」でできます。"
                    Foreground="Gray" FontSize="11" Margin="0,0,0,14"/>
 
         <Button Content="ヒストリーを消去" HorizontalAlignment="Left" Padding="10,3" Click="ClearHistory_Click" Margin="0,0,0,14"/>

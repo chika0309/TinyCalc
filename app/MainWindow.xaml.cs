@@ -294,13 +294,14 @@ public partial class MainWindow : Window
 
     // ---------- display settings (font / custom title bar) ----------
 
-    /// <summary>Height of the app-specific thin title bar (about half the standard caption).</summary>
-    private const double TitleStripHeight = 16;
-
     private double FieldHeight => Math.Ceiling(_settings.FontSize * 1.5) + 14;
 
-    /// <summary>Client height the window should have: title strip + field + its margins.</summary>
-    private double ClientTargetHeight => TitleStripHeight + FieldHeight + 12;
+    /// <summary>
+    /// Client height the window should have: field + its margins only.
+    /// Since v0.1.4 there is no full-width title strip; the "TinyCalc"
+    /// label sits in the button column, inside the field's height.
+    /// </summary>
+    private double ClientTargetHeight => FieldHeight + 12;
 
     private void ApplyDisplaySettings(bool adjustHeight)
     {
@@ -358,7 +359,7 @@ public partial class MainWindow : Window
         MinHeight = ClientTargetHeight + chromeTotal;
     }
 
-    /// <summary>Set the window height so the client area is exactly title strip + field + margins.</summary>
+    /// <summary>Set the window height so the client area is exactly field + margins.</summary>
     private void NormalizeHeightToField()
     {
         var (client, _) = MeasureClient();

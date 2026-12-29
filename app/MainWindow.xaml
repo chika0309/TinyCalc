@@ -3,8 +3,8 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="TinyCalc"
         Icon="icon.ico"
-        Width="440" Height="86"
-        MinWidth="260" MinHeight="60"
+        Width="440" Height="70"
+        MinWidth="260" MinHeight="40"
         WindowStyle="None"
         WindowStartupLocation="Manual"
         Background="{DynamicResource BgBrush}"
@@ -42,45 +42,50 @@
             <MenuItem Header="終了" Click="Exit_Click"/>
         </ContextMenu>
     </Window.Resources>
+    <!-- Layout (v0.1.4): no full-width title strip. The input field spans
+         the whole height; at the right end a narrow column holds a small
+         "TinyCalc" label (the drag handle) above the history/close buttons.
+         This keeps the window as low as the field itself. -->
     <Grid x:Name="RootGrid">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="16"/>
-            <RowDefinition Height="*"/>
-        </Grid.RowDefinitions>
-
-        <!-- App-specific thin title bar: drag to move. No system buttons here;
-             the close button lives at the right end of the input field. -->
-        <Grid x:Name="TitleStrip" Grid.Row="0" Background="{DynamicResource BgBrush}"
-              ContextMenu="{StaticResource MainMenu}"
-              MouseLeftButtonDown="TitleStrip_MouseLeftButtonDown">
-            <TextBlock Text="TinyCalc" FontSize="10" Foreground="{DynamicResource TitleTextBrush}"
-                       Margin="6,0,0,0" VerticalAlignment="Center"/>
-        </Grid>
-
-        <Grid Grid.Row="1">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="Auto"/>
-                <ColumnDefinition Width="Auto"/>
-            </Grid.ColumnDefinitions>
-            <TextBox x:Name="InputBox"
-                     Grid.Column="0"
-                     Margin="6"
-                     FontSize="16"
-                     FontFamily="Consolas, 'Meiryo UI', sans-serif"
-                     VerticalContentAlignment="Center"
-                     Padding="8,0,8,0"
-                     BorderThickness="1"
-                     BorderBrush="#3D5A80"
-                     Background="#FFFFFF"
-                     Foreground="#111111"
-                     CaretBrush="#111111"
-                     ContextMenu="{StaticResource MainMenu}"/>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="Auto"/>
+        </Grid.ColumnDefinitions>
+        <TextBox x:Name="InputBox"
+                 Grid.Column="0"
+                 Margin="6"
+                 FontSize="16"
+                 FontFamily="Consolas, 'Meiryo UI', sans-serif"
+                 VerticalContentAlignment="Center"
+                 Padding="8,0,8,0"
+                 BorderThickness="1"
+                 BorderBrush="#3D5A80"
+                 Background="#FFFFFF"
+                 Foreground="#111111"
+                 CaretBrush="#111111"
+                 ContextMenu="{StaticResource MainMenu}"/>
+        <Grid Grid.Column="1" Margin="0,6,4,6" Width="54">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="14"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+            <!-- Mini title label over the buttons: drag to move. -->
+            <Grid x:Name="TitleStrip" Grid.Row="0" Background="{DynamicResource BgBrush}"
+                  ContextMenu="{StaticResource MainMenu}"
+                  MouseLeftButtonDown="TitleStrip_MouseLeftButtonDown">
+                <TextBlock Text="TinyCalc" FontSize="9" Foreground="{DynamicResource TitleTextBrush}"
+                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Grid>
+            <Grid Grid.Row="1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="26"/>
+                    <ColumnDefinition Width="28"/>
+                </Grid.ColumnDefinitions>
             <Button x:Name="HistoryBtn"
-                    Grid.Column="1"
+                    Grid.Column="0"
                     Content="▼"
-                    Margin="0,6,0,6"
-                    Width="20"
+                    Margin="0"
+                    Width="26"
                     FontSize="9"
                     Foreground="{DynamicResource CloseBrush}"
                     BorderThickness="0"
@@ -103,10 +108,10 @@
                 </Button.Template>
             </Button>
             <Button x:Name="CloseBtn"
-                    Grid.Column="2"
+                    Grid.Column="1"
                     Content="×"
-                    Margin="0,6,4,6"
-                    Width="22"
+                    Margin="0"
+                    Width="28"
                     FontSize="12"
                     Foreground="{DynamicResource CloseBrush}"
                     BorderThickness="0"
@@ -131,6 +136,7 @@
                     </ControlTemplate>
                 </Button.Template>
             </Button>
+            </Grid>
         </Grid>
     </Grid>
 </Window>
