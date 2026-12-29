@@ -19,6 +19,7 @@
 <li>Windows 起動時の常駐、常に手前に表示、コマンド起動後に隠す、などの設定（設定画面にスタートアップ登録の状態も表示されます）</li>
 <li>ウィンドウの位置と大きさは次回起動時に復元されます</li>
 <li>トレイに隠れている間に TinyCalc.exe を再度実行すると、画面が前面に出ます</li>
+<li>フローティングボール（設定で有効化）：本体が他のウィンドウに大きく覆われると、小さなボールだけを残して本体が隠れます。ボールにマウスを少し置くと本体が前面に出ます。ボールの大きさと透明度は変更可能で、タスクバーの上には置けません</li>
 <li>タスクバーに張り付くモード（設定で有効化、吸着位置は左 / 中央 / 右）：画面の下端に吸着して、タスクバーの真上に固定表示できます。「常に手前に表示」と組み合わせるとタスクバーの続きのように使えます</li>
 </ul>
 <h2>使い方</h2>
@@ -45,10 +46,10 @@
 </ol>
 <h2>ダウンロード</h2>
 <ul>
-<li>通常版（.NET 8 Desktop Runtime が必要）: <a href="https://github.com/chika0309/TinyCalc/releases/latest/download/TinyCalc-v0.1.4.zip">TinyCalc-v0.1.4.zip</a></li>
-<li>自己完結版（ランタイム不要）: <a href="https://github.com/chika0309/TinyCalc/releases/latest/download/TinyCalc-v0.1.4-selfcontained.zip">TinyCalc-v0.1.4-selfcontained.zip</a></li>
+<li>通常版（.NET 8 Desktop Runtime が必要）: <a href="https://github.com/chika0309/TinyCalc/releases/latest/download/TinyCalc-v0.1.5.zip">TinyCalc-v0.1.5.zip</a></li>
+<li>自己完結版（ランタイム不要）: <a href="https://github.com/chika0309/TinyCalc/releases/latest/download/TinyCalc-v0.1.5-selfcontained.zip">TinyCalc-v0.1.5-selfcontained.zip</a></li>
 <li>ソースコード: <a href="https://github.com/chika0309/TinyCalc">https://github.com/chika0309/TinyCalc</a></li>
-<li>TinyCalc v0.1.4</li>
+<li>TinyCalc v0.1.5</li>
 </ul>
 <h2>注意事項</h2>
 <ul>
@@ -58,6 +59,7 @@
 </ul>
 <h2>更新履歴</h2>
 <ul>
+<li>v0.1.5（2026-12-29）フローティングボールを追加（本体が他のウィンドウに覆われたらボールだけ残して隠れ、ホバーで再表示。サイズ・透明度変更可）</li>
 <li>v0.1.4（2026-12-29）レイアウト変更：上部のタイトルバーを廃止し、「TinyCalc」表示を右端のボタン列の上へ移動。その分ウィンドウが低くなりました（移動はその表示部分をドラッグ）</li>
 <li>v0.1.3（2026-12-29）タスクバーに張り付くモードを追加（画面の下端に吸着、位置は左/中央/右。張り付き中はドラッグ不可）</li>
 <li>v0.1.2（2026-12-27）テーマ切替で落ちる問題を再修正（処理をメッセージ処理の外へ出し、失敗時はログ記録のみで継続）</li>
