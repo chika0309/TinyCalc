@@ -21,7 +21,7 @@ if not defined MAKEAPPX (
   exit /b 1
 )
 
-"%MAKEAPPX%" pack /d . /p TinyCalc-0.1.6.msix /o
+"%MAKEAPPX%" pack /d content /p TinyCalc-0.1.6.msix /o
 if errorlevel 1 (
   echo PACK FAILED.
   pause
